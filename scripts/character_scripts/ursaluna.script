@@ -37,7 +37,7 @@ function init(self)
 	self.position_dict = {
 		["Cam 01"] = vmath.vector3(-157.0, -87.0, 0.0),
 		["Cam 02"] = vmath.vector3(-276.0, 116.0, 0.0),
-		["Cam 03"] = vmath.vector3(-276.0, 116.0, 0.0),
+		["Cam 03"] = vmath.vector3(350.0, 50.0, 0.0),
 		["Cam 04"] = vmath.vector3(-321.0, -213.0, 0.0),
 		["Cam 05"] = vmath.vector3(0, 0, 0.0),
 		["Cam 09"] = vmath.vector3(0, 0, 0.0),
