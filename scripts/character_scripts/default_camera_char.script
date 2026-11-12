@@ -297,7 +297,7 @@ local function start_night(self)
 		print(self.name .. "'s initial interval: " .. self.interval)
 		driver(self)
 
-		msg.post(".", "acquire_input_focus")
+		-- msg.post(".", "acquire_input_focus")
 	end
 end
 
@@ -358,7 +358,7 @@ function on_message(self, message_id, message, sender)
 		-- camera GUI has responded with whether this character's location in the cams is enabled/disabled
 		if message.is_enabled then
 			-- re-acquire input focus
-			msg.post(".", "acquire_input_focus")
+			-- msg.post(".", "acquire_input_focus")
 		else
 			msg.post(".", "release_input_focus")
 		end
@@ -379,6 +379,9 @@ function on_message(self, message_id, message, sender)
 		self.is_touching_cursor = false
 		print(self.name .. ": mouse cursor has left contact with this character's hitbox")
 
+	elseif message_id == hash("mouse1_clicked") and self.is_touching_cursor and go.get_position().z < 50 then
+		-- leave the kill state since this character was clicked
+		leave_kill_state(self)
 	end
 end
 
@@ -427,14 +430,14 @@ function on_input(self, action_id, action)
 	-- Add input-handling code here. The game object this script is attached to
 	-- must have acquired input focus
 
-	-- check if this character was clicked by checking if the mouse was clicked, 
-	-- the mouse is touching this character's hitbox, and this character is on screen
-	-- (z is -1 to 1 when visible and z = 100 when not)
-	if action_id == hash("mouse1")  and action.released and self.is_touching_cursor and go.get_position().z < 50 then
-		-- leave the kill state since this character was clicked
-		leave_kill_state(self)
-
-	end
+-- 	-- check if this character was clicked by checking if the mouse was clicked, 
+-- 	-- the mouse is touching this character's hitbox, and this character is on screen
+-- 	-- (z is -1 to 1 when visible and z = 100 when not)
+-- 	if action_id == hash("mouse1")  and action.released and self.is_touching_cursor and go.get_position().z < 50 then
+-- 		-- leave the kill state since this character was clicked
+-- 		leave_kill_state(self)
+-- 
+-- 	end
 end
 
 function on_reload(self)
