@@ -21,7 +21,13 @@ function prop_lists.get_prop_list()
 		"soda_fountain",
 		"drone",
 		"speaker_right",
-		"speaker_left"
+		"speaker_left",
+		"stagelight",
+		"pokedex",
+		"drill",
+		"fridge",
+		"emf",
+		"mower"
 	}
 	
 end
@@ -37,7 +43,13 @@ function prop_lists.get_rotom_props()
 		"arcade_cabinet",
 		"soda_fountain",
 		"drone",
-		"speaker_right"
+		"speaker_right",
+		"stagelight",
+		"pokedex",
+		"drill",
+		"fridge",
+		"emf",
+		"mower"
 	}
 
 end
@@ -56,7 +68,13 @@ function prop_lists.get_prop_urls()
 		soda_fountain = "/camera/soda_fountain",
 		drone = "/camera/drone",
 		speaker_right = "/camera/speaker_right",
-		speaker_left = "/camera/speaker_left"
+		speaker_left = "/camera/speaker_left",
+		stagelight = "/camera/stagelight",
+		pokedex = "/camera/pokedex",
+		drill = "/camera/drill",
+		fridge = "/camera/fridge",
+		emf = "/camera/emf",
+		mower = "/camera/mower"
 	}
 
 end
@@ -73,7 +91,13 @@ function prop_lists.get_rotom_urls()
 		arcade_cabinet = "/camera/arcade_cabinet",
 		soda_fountain = "/camera/soda_fountain",
 		drone = "/camera/drone",
-		speaker_right = "/camera/speaker_right"
+		speaker_right = "/camera/speaker_right",
+		stagelight = "/camera/stagelight",
+		pokedex = "/camera/pokedex",
+		drill = "/camera/drill",
+		fridge = "/camera/fridge",
+		emf = "/camera/emf",
+		mower = "/camera/mower"
 	}
 
 end
@@ -92,7 +116,13 @@ function prop_lists.get_prop_locations()
 		soda_fountain = "Cam 02",
 		drone = "Cam 07",
 		speaker_right = "Cam 01",
-		speaker_left = "Cam 01"
+		speaker_left = "Cam 01",
+		stagelight = "Cam 01",
+		pokedex = "Cam 02",
+		drill = "Cam 03",
+		fridge = "Cam 05",
+		emf = "Cam 06",
+		mower = "Cam 07"
 	}
 
 end
@@ -109,7 +139,13 @@ function prop_lists.get_rotom_locations()
 		arcade_cabinet = "Cam 04",
 		soda_fountain = "Cam 02",
 		drone = "Cam 07",
-		speaker_right = "Cam 01"
+		speaker_right = "Cam 01",
+		stagelight = "Cam 01",
+		pokedex = "Cam 02",
+		drill = "Cam 03",
+		fridge = "Cam 05",
+		emf = "Cam 06",
+		mower = "Cam 07"
 	}
 
 end
