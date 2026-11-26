@@ -18,11 +18,33 @@ module("character_utils")
 local character_utils = {}
 
 
+function character_utils.safe_start_timer(timer_id, delay, is_looping, on_completion, timer)
+	-- function to safely start a timer by attempting to cancel it before starting it
+	-- intended call looks like `timer_id = cu.safe_start_timer(timer_id, ...)`
+	-- @param timer_alias: int, the ID of the timer being started
+	-- @param delay: float, the number of seconds to run the timer for
+	-- @param is_looping: bool, indicates if the timer needs to loop indefinitely
+	-- @param on_completion: func, function to be run when the timer completes
+	-- @param timer: the module
+	-- @return: the ID for the newly-started timer
+
+	-- attempt to stop the timer
+	local result = timer.cancel(timer_id)
+	print("Safe start: attempting to stop timer with ID" .. tostring(timer_id) .. " before starting it. Result of canceling: " .. tostring(result))
+
+	-- start the timer with the desired settings
+	local return_id = timer.delay(delay, is_looping, on_completion)
+
+	return return_id
+	
+end
+
+
 function character_utils.pause_timer(timer_alias, timer)
 	-- function to stop a timer and return how much time is remaining on it
 	-- should be called as: remaining_time = pause_timer(timer_alias) or <starting time>
 	-- to make calls resilent against being called on timers that aren't running
-	-- @param timer_alias: str, the name of the timer being cancelled
+	-- @param timer_alias: int, the ID of the timer being cancelled
 	-- @param timer: the module
 	-- @return: time remaining when the timer was cancelled successfully
 	-- 			if the timer wasn't running, then this returns None
