@@ -1,0 +1,237 @@
+-- import shared helper functions
+local cu = require "scripts.character_scripts.character_utils"
+
+-- initialize go.properties
+go.property("level", 0)
+go.property("interval", 15)  -- used to determine attack frequency
+go.property("is_tera", false)
+go.property("charge_time", 10)  -- used to determine how long the player has to click
+go.property("drain_amount", 1)  -- this is in % of total power, rather than raw power
+go.property("is_charging", false)
+go.property("is_hiding", false)
+
+
+local function reset_values(self)
+	-- funciton to define/reset values in the self.<variable> namespace in init() and start_night()
+	-- @param self: grants access to self.<variable> namespace
+	-- @return: none
+	-- initialize Boolean tracking if player is in office
+	self.player_in_office = true
+
+	-- initialize the boolean tracking if the cursor is touching any of this character's hitboxes
+	self.is_touching_cursor = false
+
+	-- calc the interval
+	self.non_random = cu.calculate_nonrandom_interval(self.level, 15, 45)
+	self.interval = cu.calculate_interval(self.non_random, math)
+
+	-- reset power drain values
+	self.drain_amount = 1
+	self.charge_time = 0
+
+	-- reset booleans for tracking this character's state
+	self.is_charging = false
+	self.is_hiding = false
+end
+
+
+function init(self)
+	-- Initialization code that runs during game startup
+	-- initialize values in self.<variable> namespace
+	reset_values(self)
+	self.name = "pichu"
+	self.location = "office"
+
+	-- initialize timers
+	self.idle_timer = timer.delay(0, false, function() print(self.name .. ": idle timer initialized") end)
+	self.hide_timer = timer.delay(0, false, function() print(self.name .. ": hide timer initialized") end)
+	self.discharge_timer = timer.delay(0, false, function() print(self.name .. ": discharge timer initialized") end)
+end
+
+
+local function cancel_all_timers(self)
+	-- function to cancel all of this character's timers
+	-- @param self: grants access to self.<variable> namespace
+	-- @return: nothing, just cancels timers
+	timer.cancel(self.idle_timer)
+	timer.cancel(self.hide_timer)
+	timer.cancel(self.discharge_timer)
+end
+
+
+function final(self)
+	-- Add finalization code here
+	cancel_all_timers(self)
+end
+
+
+local function show_correct_sprite(name, is_charging, is_hiding)
+	-- function to play the correct animation for this character's current state based on if
+	-- they are charging and/or hiding
+	-- @param name: str, used in string operations to construct the sprite/animation name to be used
+	-- 				and to construct the URL for the sprite object that needs to play the animation
+	-- @param is_charging: bool, indicates if this character should be playing one of its charging animations
+	-- @param is_hiding: bool, indicates if this character should be playing one of its hiding animations
+	-- @return: none, just plays an animation
+
+	-- construct the URL for this character's sprite object
+	local url = "#" .. self.name
+
+	-- initialize the name of the animation to be played
+	local animation_to_use = self.name
+
+	-- check if a charging animation should be played, e.g. pichu_charging
+	if is_charging then
+		animation_to_use = animation_to_use .. "_charging"
+	end
+
+	-- check if a hiding animation should be played, e.g. pichu_hiding or pichu_charging_hiding
+	if is_hiding then
+		animation_to_use = animation_to_use .. "_hiding"
+	end
+
+	-- now play the animation
+	print(name .. ": playing animation at sprite url " .. url .. ". animation to play is " .. animation_to_use)
+	sprite.play_flipbook(url, animation_to_use)
+end
+
+
+local function drain_power(self)
+	-- function to carry out everything this character does when their kill timer ends
+
+	-- message the office GUI to drain power
+	msg.post("/office_GUI", "add_power", { power_to_add = -1 * self.drain_amount } )
+
+	-- leave the charging state
+	self.is_charging = false
+
+	-- play animation for discharging (changes which one plays if character is hiding vs not)
+	local animation_to_use = self.name .. "_discharging"
+	if self.is_hiding then
+		animation_to_use = animation_to_use .. "_hiding"
+	end
+	sprite.play_flipbook("#" .. self.name, animation_to_use, show_correct_sprite)  -- return to appropriate idle sprite afterwards
+end
+
+
+local function begin_charging(self)
+	-- function to enter the state where this character begins charging to attack
+
+	self.is_charging = true
+
+	-- play charging animation
+	-- TODO: show an animation for transitioning between states
+	show_correct_sprite(self.name, self.is_charging, self.is_hiding)
+
+	-- start the discharge timer
+	self.discharge_timer = cu.safe_start_timer(self.discharge_timer, self.charge_time, false, drain_power, timer)
+end
+
+
+local function driver(self)
+	-- business logic main
+
+	-- reset boolean tracking if this character is charging
+	self.is_charging = false
+
+	-- cancel idle and discharge timers (we want the hide timer to work independently of charging)
+	timer.cancel(self.idle_timer)
+	timer.cancel(self.discharge_timer)
+
+	-- reset to appropriate animation
+	show_correct_sprite(self.name, self.is_charging, self.is_hiding)
+
+	-- calculate new interval
+	self.interval = cu.calculate_interval(self.non_random, math)
+	self.charge_time = cu.calculate_interval(self.non_random * 0.5, math, 10)
+
+	-- start the idle timer
+	self.idle_timer = cu.safe_start_timer(self.idle_timer, self.interval, false, begin_charging, timer)
+end
+
+
+local function start_night(self)
+	-- function to reset all variables, timers, and sprites when the night starts
+	-- @param self: grants access to self.<variable> namespace
+	-- @return: nothing, just resets self.<variable> variables, sprites, position, and timers
+
+	-- reset self.<variable> variables
+	reset_values(self)
+
+	-- only do the following if this character is active in the night
+	if self.level ~= 0 then
+		
+		-- correct visibility in the office
+		msg.post(".", "update_visibility", {
+			is_in_camera = not self.player_in_office, 
+			camera_location = "Cam 01", 
+			location = self.location 
+		})
+
+		-- reset sprite
+		sprite.play_flipbook("#" .. self.name .. "_sprite", self.name)
+
+		-- start the idle timer to determine when to spawn for the first time in the night
+		driver(self)
+	else
+		-- become invisible (telling the other script that the player is looking at cams while 
+		-- this character is in the office will always make the character invisible by going to z=100)
+		msg.post(".", "update_visibility", {
+			is_in_camera = true, 
+			camera_location = "Cam 01", 
+			location = self.location 
+		})
+	end
+end
+
+function on_message(self, message_id, message, sender)
+	-- Add message-handling code here
+	if message_id == hash("new_night") then
+		-- update this character's AI level
+		self.level = message.ai_level
+		print(self.name .. " set to level " .. self.level)
+
+		-- update whether the challenge mode is active
+		self.is_tera = message.is_tera
+		print(self.name .. " thinks tera mode is on: " .. tostring(self.is_tera))
+
+		-- run the function that resets all timers and variables for the start
+		-- of a new night
+		start_night(self)
+
+	elseif message_id == hash("end_night") then
+		-- cancel all timers
+		cancel_all_timers(self)
+
+	elseif message_id == hash("update_camera_status") then
+
+		-- update this character's variable tracking if the cameras are visible
+		self.player_in_office = not message.is_in_camera
+
+		-- update whether this character is visible
+		msg.post(".", "update_visibility", {
+			is_in_camera = not self.player_in_office, 
+			camera_location = "Cam 01",  -- this character doesn't care about or track camera location, using placeholder
+			location = self.location 
+		})
+
+	end
+end
+
+function on_input(self, action_id, action)
+	-- Add input-handling code here. The game object this script is attached to
+	-- must have acquired input focus:
+	--
+	--    msg.post(".", "acquire_input_focus")
+	--
+	-- All mapped input bindings will be received. Mouse and touch input will
+	-- be received regardless of where on the screen it happened.
+	-- Learn more: https://defold.com/manuals/input/
+	-- Remove this function if not needed
+end
+
+function on_reload(self)
+	-- Add reload-handling code here
+	-- Learn more: https://defold.com/manuals/hot-reload/
+	-- Remove this function if not needed
+end
