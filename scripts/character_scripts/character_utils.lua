@@ -66,20 +66,22 @@ function character_utils.pause_timer(timer_alias, timer)
 end
 
 
-function character_utils.play_directional_sound(sound, url, direction, speed)
+function character_utils.play_directional_sound(sound, url, direction, speed, volume)
 	-- function to play the sound specified by the url parameter in a direction determined
 	-- by self.my_path
+	-- @param sound: the module
 	-- @param url: str, the url for the sound file to play
 	-- @param direction: str, the direction in which the sound should be panned
 	-- 					 expect "left", "right", or "center"
 	-- 					 default is "center"
 	-- @param speed: int or float, the speed with which the sound should be played
-	-- @param sound: the module
+	-- @param volume: float, the volume at which the sound should be played, ranges from 0 to 1
 	-- @return: nothing, just plays a sound
 
 	-- load the default value for the direction and speed
 	direction = direction or "center"
 	speed = speed or 1.00
+	volume = volume or 1.00
 
 	-- make a lookup table mapping the direction to a pan value (-1 to 1)
 	-- pan=-1 means 45 degrees left, pan=1 means 45 degrees right
@@ -89,7 +91,7 @@ function character_utils.play_directional_sound(sound, url, direction, speed)
 	local pan = pan_dict[direction]
 
 	-- play the sound
-	sound.play(url, { pan = pan, speed = speed })
+	sound.play(url, { pan = pan, speed = speed, gain = volume })
 	-- print("Played sound: " .. url .. " with direction: " .. direction .. " pan: " .. pan)
 
 end
@@ -122,15 +124,19 @@ function character_utils.calculate_nonrandom_interval(ai_level, fastest, slowest
 end
 
 
-function character_utils.calculate_interval(non_random, math)
-	-- function to add a random amount between -20% and 20% to the given non_random base interval
+function character_utils.calculate_interval(non_random, math, variance)
+	-- function to add a random amount between - <variance> % and + <variance> % to the given non_random base interval
 	-- @param non_random: int or float, the time that is having a random amount added/subtracted to it
+	-- @param variance: int, what percent the returned value is allowed to be off from non_random, default = 20
 	-- @param math: module, the math module is needed to generate random numbers
 	-- @return: float, the time (in seconds) between this character's movements
 
+	-- handle default value for variance param
+	variance = variance or 20
+
 	-- calculate a random float to add to the interval (it is below 0 half the time)
 	-- have to divide afterwards because math.random() only generates integers
-	local random_float = math.random(-20, 20) / 100
+	local random_float = math.random(-1 * variance, variance) / 100
 	-- print("Non-random component: " .. tostring(non_random) .. " + random component: " .. tostring(random_float))
 
 	-- now add or subtract a random value from it so the interval isn't the same every time
