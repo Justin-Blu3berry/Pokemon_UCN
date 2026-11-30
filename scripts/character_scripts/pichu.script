@@ -42,6 +42,10 @@ function init(self)
 	self.name = "pichu"
 	self.location = "office"
 
+	-- initialize a list of the urls for this character's hitboxes
+	self.hitboxes = { self.name .. "_hitbox#sprite" }
+	self.hitbox_visible = false
+
 	-- initialize timers
 	self.idle_timer = timer.delay(0, false, function() print(self.name .. ": idle timer initialized") end)
 	self.hide_timer = timer.delay(0, false, function() print(self.name .. ": hide timer initialized") end)
@@ -195,6 +199,10 @@ function on_message(self, message_id, message, sender)
 		self.is_tera = message.is_tera
 		print(self.name .. " thinks tera mode is on: " .. tostring(self.is_tera))
 
+		-- update whether hitboxes are visible or not
+		self.hitbox_visible = message.hitboxes_enabled
+		print(self.name .. ": set hitboxes to visible " .. tostring(self.hitbox_visible))
+
 		-- run the function that resets all timers and variables for the start
 		-- of a new night
 		start_night(self)
@@ -214,7 +222,18 @@ function on_message(self, message_id, message, sender)
 			camera_location = "Cam 01",  -- this character doesn't care about or track camera location, using placeholder
 			location = self.location 
 		})
-	-- TODO: add cases for hitbox detection
+	elseif message_id == hash("trigger_response") and message.enter then
+		-- this runs when the mouse cursor comes into contact with this character's hitbox
+		self.is_touching_cursor = true
+		print(self.name .. ": mouse cursor has come into contact with this character's hitbox")
+
+	elseif message_id == hash("trigger_response") and not message.enter then
+		-- this runs when the mouse cursor stops being in contact with the hitbox
+		self.is_touching_cursor = false
+		print(self.name .. ": mouse cursor has left contact with this character's hitbox")
+
+	elseif message_id == hash("mouse1_clicked") and self.is_touching_cursor and self.player_in_office and not self.is_hiding then
+		-- we know player has clicked pichu and pichu isn't hiding
 	end
 end
 
