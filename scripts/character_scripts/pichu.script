@@ -5,7 +5,8 @@ local cu = require "scripts.character_scripts.character_utils"
 go.property("level", 0)
 go.property("interval", 15)  -- used to determine attack frequency
 go.property("is_tera", false)
-go.property("charge_time", 10)  -- used to determine how long the player has to click
+go.property("charge_time", 10)  -- used to determine how long the player has to click before discharging
+go.property("hiding_time", 5)
 go.property("drain_amount", 1)  -- this is in % of total power, rather than raw power
 go.property("is_charging", false)
 go.property("is_hiding", false)
@@ -177,6 +178,11 @@ local function start_night(self)
 
 		-- start the idle timer to determine when to spawn for the first time in the night
 		driver(self)
+
+		-- if tera mode is active, remove 40% power
+		if self.is_tera then
+			msg.post("/office_GUI", "add_power", { power_to_add = -40 } )
+		end
 	else
 		-- become invisible (telling the other script that the player is looking at cams while 
 		-- this character is in the office will always make the character invisible by going to z=100)
@@ -233,7 +239,51 @@ function on_message(self, message_id, message, sender)
 		print(self.name .. ": mouse cursor has left contact with this character's hitbox")
 
 	elseif message_id == hash("mouse1_clicked") and self.is_touching_cursor and self.player_in_office and not self.is_hiding then
-		-- we know player has clicked pichu and pichu isn't hiding
+		-- we know player has clicked pichu and pichu isn't hiding, check if pichu is charging
+		if self.is_charging then
+			-- cancel discharge timer
+			timer.cancel(self.discharge_timer)
+			
+			-- play animation for being dealt with, then return to normal idle sprite
+			-- TODO: Add animation for being dealt with, and run the next two lines on finish
+			sprite.play_flipbook("#" .. self.name .. "_sprite", self.name)
+
+			-- call driver to set is_charging to false and reset timers
+			driver(self)
+		else
+			-- this runs when the player clicked pichu while he wasn't charging, so he goes into his hiding state
+			self.is_hiding = true
+
+			-- if tera mode is active, add power back for the player
+			if self.is_tera then
+				msg.post("/office_GUI", "add_power", { power_to_add = 1 } )
+			end
+
+			-- play animation for entering the hiding state
+			sprite.play_flipbook("#" .. self.name .. "_sprite", self.name .. "_enter_hide", function()
+				-- when the animation finishes, go to idle sprite
+				sprite.play_flipbook("#" .. self.name .. "_sprite", self.name .. "_hiding")
+			end)
+
+			-- start hide timer
+			self.hide_timer = cu.safe_start_timer(self.hide_timer, self.hiding_time, false, function()
+				-- on completion, leave hiding state
+				self.is_hiding = false
+				
+				-- initialize animation name to use
+				local animation_to_use = self.name
+				-- check if a charging animation should be played, e.g. pichu_charging
+				if self.is_charging then
+					animation_to_use = animation_to_use .. "_charging"
+				end
+
+				-- play appropriate animation for leaving the hiding state
+				sprite.play_flipbook("#" .. self.name .. "_sprite", animation_to_use .. "_leave_hide", function()
+						-- when the animation finishes, play the appropriate idle animation (either charging or not)
+						sprite.play_flipbook("#" .. self.name .. "_sprite", animation_to_use)
+					end)
+			end, timer)
+		end
 	end
 end
 
