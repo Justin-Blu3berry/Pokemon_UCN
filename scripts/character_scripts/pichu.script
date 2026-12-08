@@ -61,6 +61,7 @@ local function cancel_all_timers(self)
 	timer.cancel(self.idle_timer)
 	timer.cancel(self.hide_timer)
 	timer.cancel(self.discharge_timer)
+	-- TODO: post to update GUI timers
 end
 
 
@@ -115,7 +116,7 @@ local function drain_power(self)
 	if self.is_hiding then
 		animation_to_use = animation_to_use .. "_hiding"
 	end
-	sprite.play_flipbook("#" .. self.name, animation_to_use, show_correct_sprite)  -- return to appropriate idle sprite afterwards
+	sprite.play_flipbook("#" .. self.name .. "_sprite", animation_to_use, show_correct_sprite)  -- return to appropriate idle sprite afterwards
 end
 
 
@@ -124,11 +125,16 @@ local function begin_charging(self)
 
 	self.is_charging = true
 
-	-- play charging animation
-	-- TODO: show an animation for transitioning between states
-	show_correct_sprite(self.name, self.is_charging, self.is_hiding)
+	-- initialize name for correct charging animation
+	local animation_to_use = self.name .. "_begin_charging"
+	if self.is_hiding then
+		animation_to_use = animation_to_use .. "_hiding"
+	end
+	-- play the appropriate charging animation
+	sprite.play_flipbook("#" .. self.name .. "_sprite", animation_to_use, show_correct_sprite)
 
 	-- start the discharge timer
+	-- TODO: post message to start timer on GUI
 	self.discharge_timer = cu.safe_start_timer(self.discharge_timer, self.charge_time, false, drain_power, timer)
 end
 
@@ -142,6 +148,7 @@ local function driver(self)
 	-- cancel idle and discharge timers (we want the hide timer to work independently of charging)
 	timer.cancel(self.idle_timer)
 	timer.cancel(self.discharge_timer)
+	-- TODO: post message to update GUI
 
 	-- reset to appropriate animation
 	show_correct_sprite(self.name, self.is_charging, self.is_hiding)
@@ -151,6 +158,7 @@ local function driver(self)
 	self.charge_time = cu.calculate_interval(self.non_random * 0.5, math, 10)
 
 	-- start the idle timer
+	-- TODO: post message to update GUI
 	self.idle_timer = cu.safe_start_timer(self.idle_timer, self.interval, false, begin_charging, timer)
 end
 
@@ -245,11 +253,15 @@ function on_message(self, message_id, message, sender)
 			timer.cancel(self.discharge_timer)
 			
 			-- play animation for being dealt with, then return to normal idle sprite
-			-- TODO: Add animation for being dealt with, and run the next two lines on finish
-			sprite.play_flipbook("#" .. self.name .. "_sprite", self.name)
+			sprite.play_flipbook("#" .. self.name .. "_sprite", self.name .. "_clicked", function()
+				-- on completion play normal idle sprite
+				show_correct_sprite(self.name, self.is_charging, self.is_hiding)
 
-			-- call driver to set is_charging to false and reset timers
-			driver(self)
+				-- call driver to set is_charging to false and reset timers
+				driver(self)
+
+			end)
+			
 		else
 			-- this runs when the player clicked pichu while he wasn't charging, so he goes into his hiding state
 			self.is_hiding = true
@@ -260,14 +272,15 @@ function on_message(self, message_id, message, sender)
 			end
 
 			-- play animation for entering the hiding state
-			sprite.play_flipbook("#" .. self.name .. "_sprite", self.name .. "_enter_hide", function()
-				-- when the animation finishes, go to idle sprite
+			sprite.play_flipbook("#" .. self.name .. "_sprite", self.name .. "_start_hiding", function()
+				-- when the animation finishes, go to appropriate sprite
 				sprite.play_flipbook("#" .. self.name .. "_sprite", self.name .. "_hiding")
 			end)
 
 			-- TODO: may decide to pause the idle timer and restart it with half of its remaining time
 
 			-- start hide timer
+			-- TODO: post message to update GUI
 			self.hide_timer = cu.safe_start_timer(self.hide_timer, self.hiding_time, false, function()
 				-- on completion, leave hiding state
 				self.is_hiding = false
@@ -280,10 +293,7 @@ function on_message(self, message_id, message, sender)
 				end
 
 				-- play appropriate animation for leaving the hiding state
-				sprite.play_flipbook("#" .. self.name .. "_sprite", animation_to_use .. "_leave_hide", function()
-						-- when the animation finishes, play the appropriate idle animation (either charging or not)
-						sprite.play_flipbook("#" .. self.name .. "_sprite", animation_to_use)
-					end)
+				sprite.play_flipbook("#" .. self.name .. "_sprite", animation_to_use .. "_leave_hiding", show_correct_sprite)
 			end, timer)
 		end
 	end
