@@ -5,6 +5,7 @@ embedded_instances {
   children: "bulbasaur_dummy"
   children: "dragapult_dummy"
   children: "flashlight"
+  children: "pichu"
   children: "squirtle_dummy"
   data: "components {\n"
   "  id: \"office\"\n"
@@ -109,6 +110,24 @@ embedded_instances {
   "  }\n"
   "  scale {\n"
   "    y: 0.8\n"
+  "  }\n"
+  "}\n"
+  "embedded_components {\n"
+  "  id: \"office_desk\"\n"
+  "  type: \"sprite\"\n"
+  "  data: \"default_animation: \\\"office desk\\\"\\n"
+  "material: \\\"/builtins/materials/sprite.material\\\"\\n"
+  "textures {\\n"
+  "  sampler: \\\"texture_sampler\\\"\\n"
+  "  texture: \\\"/atlases/office.atlas\\\"\\n"
+  "}\\n"
+  "\"\n"
+  "  position {\n"
+  "    y: -232.0\n"
+  "  }\n"
+  "  scale {\n"
+  "    x: 0.7\n"
+  "    y: 0.9\n"
   "  }\n"
   "}\n"
   ""
@@ -286,5 +305,83 @@ embedded_instances {
   ""
   position {
     z: 1.0
+  }
+}
+embedded_instances {
+  id: "pichu"
+  children: "pichu_hitbox"
+  data: "components {\n"
+  "  id: \"pichu\"\n"
+  "  component: \"/scripts/character_scripts/pichu.script\"\n"
+  "}\n"
+  "embedded_components {\n"
+  "  id: \"pichu_sprite\"\n"
+  "  type: \"sprite\"\n"
+  "  data: \"default_animation: \\\"pichu\\\"\\n"
+  "material: \\\"/builtins/materials/sprite.material\\\"\\n"
+  "textures {\\n"
+  "  sampler: \\\"texture_sampler\\\"\\n"
+  "  texture: \\\"/atlases/characters.atlas\\\"\\n"
+  "}\\n"
+  "\"\n"
+  "}\n"
+  "embedded_components {\n"
+  "  id: \"pichu_hitbox\"\n"
+  "  type: \"collisionobject\"\n"
+  "  data: \"type: COLLISION_OBJECT_TYPE_TRIGGER\\n"
+  "mass: 0.0\\n"
+  "friction: 0.1\\n"
+  "restitution: 0.5\\n"
+  "group: \\\"character\\\"\\n"
+  "mask: \\\"cursor\\\"\\n"
+  "embedded_collision_shape {\\n"
+  "  shapes {\\n"
+  "    shape_type: TYPE_BOX\\n"
+  "    position {\\n"
+  "    }\\n"
+  "    rotation {\\n"
+  "    }\\n"
+  "    index: 0\\n"
+  "    count: 3\\n"
+  "    id: \\\"hitbox\\\"\\n"
+  "  }\\n"
+  "  data: 125.0\\n"
+  "  data: 100.0\\n"
+  "  data: 10.0\\n"
+  "}\\n"
+  "\"\n"
+  "}\n"
+  ""
+  position {
+    x: 2.0
+    y: -153.0
+    z: 0.5
+  }
+  scale3 {
+    x: 0.5
+    y: 0.5
+  }
+}
+embedded_instances {
+  id: "pichu_hitbox"
+  data: "embedded_components {\n"
+  "  id: \"sprite\"\n"
+  "  type: \"sprite\"\n"
+  "  data: \"default_animation: \\\"Cam 01 Button\\\"\\n"
+  "material: \\\"/builtins/materials/sprite.material\\\"\\n"
+  "size {\\n"
+  "  x: 250.0\\n"
+  "  y: 200.0\\n"
+  "}\\n"
+  "size_mode: SIZE_MODE_MANUAL\\n"
+  "textures {\\n"
+  "  sampler: \\\"texture_sampler\\\"\\n"
+  "  texture: \\\"/atlases/camera_gui.atlas\\\"\\n"
+  "}\\n"
+  "\"\n"
+  "}\n"
+  ""
+  position {
+    z: -0.1
   }
 }
