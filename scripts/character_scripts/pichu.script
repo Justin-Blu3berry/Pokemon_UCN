@@ -51,6 +51,9 @@ function init(self)
 	self.idle_timer = timer.delay(0, false, function() print(self.name .. ": idle timer initialized") end)
 	self.hide_timer = timer.delay(0, false, function() print(self.name .. ": hide timer initialized") end)
 	self.discharge_timer = timer.delay(0, false, function() print(self.name .. ": discharge timer initialized") end)
+
+	-- send message to be seen by shared character code script to define self
+	msg.post(".", "define_self", { name = self.name })
 end
 
 
