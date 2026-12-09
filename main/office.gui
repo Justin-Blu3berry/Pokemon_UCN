@@ -1080,5 +1080,122 @@ nodes {
   id: "ursaluna_kill_time"
   inherit_alpha: true
 }
+nodes {
+  position {
+    x: 67.0
+    y: 212.0
+  }
+  size {
+    x: 200.0
+    y: 100.0
+  }
+  type: TYPE_TEXT
+  text: "pichu"
+  font: "default"
+  id: "pichu_text"
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 140.0
+    y: 212.0
+  }
+  size {
+    x: 40.0
+    y: 40.0
+  }
+  color {
+    x: 0.6
+    y: 0.6
+    z: 0.0
+  }
+  type: TYPE_PIE
+  id: "pichu_idle_time_pie"
+  inherit_alpha: true
+  size_mode: SIZE_MODE_AUTO
+}
+nodes {
+  position {
+    x: 140.0
+    y: 212.0
+  }
+  size {
+    x: 200.0
+    y: 100.0
+  }
+  type: TYPE_TEXT
+  text: "0.0"
+  font: "default"
+  id: "pichu_idle_time"
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 190.0
+    y: 212.0
+  }
+  size {
+    x: 40.0
+    y: 40.0
+  }
+  color {
+    x: 0.6
+    y: 0.6
+    z: 0.0
+  }
+  type: TYPE_PIE
+  id: "pichu_discharge_time_pie"
+  inherit_alpha: true
+  size_mode: SIZE_MODE_AUTO
+}
+nodes {
+  position {
+    x: 190.0
+    y: 212.0
+  }
+  size {
+    x: 200.0
+    y: 100.0
+  }
+  type: TYPE_TEXT
+  text: "0.0"
+  font: "default"
+  id: "pichu_discharge_time"
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 236.0
+    y: 212.0
+  }
+  size {
+    x: 40.0
+    y: 40.0
+  }
+  color {
+    x: 0.6
+    y: 0.6
+    z: 0.0
+  }
+  type: TYPE_PIE
+  id: "pichu_hide_time_pie"
+  inherit_alpha: true
+  size_mode: SIZE_MODE_AUTO
+}
+nodes {
+  position {
+    x: 236.0
+    y: 212.0
+  }
+  size {
+    x: 200.0
+    y: 100.0
+  }
+  type: TYPE_TEXT
+  text: "0.0"
+  font: "default"
+  id: "pichu_hide_time"
+  inherit_alpha: true
+}
 material: "/builtins/materials/gui.material"
 adjust_reference: ADJUST_REFERENCE_PARENT
