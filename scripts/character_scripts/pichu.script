@@ -174,6 +174,19 @@ local function start_night(self)
 	-- reset self.<variable> variables
 	reset_values(self)
 
+	-- update the visibility for the hitbox sprite(s)
+	if self.hitbox_visible and self.level > 0 then
+		for _, hitbox_url in ipairs(self.hitboxes) do
+			-- set hitbox sprite's alpha to 0.5 (50% opacity)
+			go.set(hitbox_url, "tint.w", 0.5)
+		end
+	else
+		for _, hitbox_url in ipairs(self.hitboxes) do
+			-- set hitbox sprite's alpha to 0 (transparent)
+			go.set(hitbox_url, "tint.w", 0)
+		end
+	end
+
 	-- only do the following if this character is active in the night
 	if self.level ~= 0 then
 		
