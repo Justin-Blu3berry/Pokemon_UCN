@@ -165,7 +165,10 @@ function on_message(self, message_id, message, sender)
 		update_score_text(self)
 		update_hi_score_text(self)
 		update_debug_text(self)
-		
+
+	elseif message_id == hash("update_power") then
+		-- update the text showing the amount of power saved during the night
+		gui.set_text(gui.get_node("power text"), "Power Saved:\n" .. tostring(message.remaining_power) .. "%")
 	end
 
 end
