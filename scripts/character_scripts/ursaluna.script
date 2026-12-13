@@ -445,7 +445,8 @@ local function start_night(self)
 	-- reset movement interval
 	self.non_random = cu.calculate_nonrandom_interval(self.level, 10, 75)
 	self.interval = cu.calculate_interval(self.non_random, math)
-	msg.post(".", "update_displayed_time", {timer_name = "move_time", time_remaining = self.interval, is_running = self.level ~= 0})
+	-- we can just set this timer not to be running because if this character is active, this display will soon be overwritten
+	msg.post(".", "update_displayed_time", {timer_name = "move_time", time_remaining = self.interval, is_running = false})
 	
 
 	-- reset his location on screen
