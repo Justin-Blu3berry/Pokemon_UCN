@@ -152,6 +152,9 @@ local function animate_door(selected_door, mode, self)
 		is_closed = not self.doors_closed[selected_door]
 	})
 
+	-- play the sound effect for opening/closing the door
+	sound.play("office#door", { gain = 0.5 })
+
 	-- get the name of the door sprite that's being animated
 	local door_to_animate = "#" .. selected_door .. " door"
 
@@ -169,7 +172,7 @@ local function animate_door(selected_door, mode, self)
 	-- get the name of the sprite the door will change to when finished
 	local finished_sprite = selected_door .. " " .. finished_sprite_last_word[mode]
 
-	-- set a flag to note that the door is playing an animtion
+	-- set a flag to note that the door is playing an animation
 	self.doors_moving[selected_door] = true
 
 	-- play the animation to open or close the door
