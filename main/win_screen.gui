@@ -42,7 +42,7 @@ nodes {
 }
 nodes {
   position {
-    x: 640.0
+    x: 434.0
     y: 288.0
   }
   scale {
@@ -101,8 +101,8 @@ nodes {
 }
 nodes {
   position {
-    x: 225.0
-    y: 393.0
+    x: 231.0
+    y: 186.0
   }
   scale {
     x: 2.0
@@ -119,6 +119,26 @@ nodes {
   font: "default"
   id: "debug list"
   pivot: PIVOT_N
+  inherit_alpha: true
+}
+nodes {
+  position {
+    x: 841.0
+    y: 288.0
+  }
+  scale {
+    x: 4.0
+    y: 4.0
+  }
+  size {
+    x: 200.0
+    y: 100.0
+  }
+  type: TYPE_TEXT
+  text: "Power Saved:\n"
+  "<power>%"
+  font: "default"
+  id: "power text"
   inherit_alpha: true
 }
 nodes {
