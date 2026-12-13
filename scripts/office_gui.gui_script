@@ -623,6 +623,8 @@ local function progress_timers(self)
 	if self.real_time >= self.night_length then
 		-- send the player to the win screen
 		msg.post("controller", "show_win_screen")
+		print(self.power_percent .. "% power remaining at night end. " .. self.power .. " units raw power out of " .. self.initial_power .. " remaining")
+		msg.post("win_screen", "update_power", { remaining_power = self.power_percent })
 		
 		msg.post("/camera/mouse_cursor", "end_night")
 		message_characters("end_night")
@@ -917,7 +919,9 @@ local function toggle_timers_text(self)
 	-- the characters' names and the labels for the types of timers)
 	-- @param self: allows this function to call self.<variable> variables
 
-	local lst = {"move_time_text", "door_time_text", "kill_time_text"}
+	local lst = {"move_time_text", "door_time_text", "kill_time_text",
+		"idle_time_text", "attack_time_text", "hide_time_text"}
+	
 	for __, curr_text in ipairs(lst) do
 		gui.set_enabled(gui.get_node(curr_text), self.is_int_timer)
 	end
@@ -1150,6 +1154,16 @@ function on_message(self, message_id, message, sender)
 		pprint(self.debug_handles[message.character_name])
 		
 		
+	elseif message_id == hash("add_power") then
+		-- add the requested amount of power
+		-- note that power_to_add is the % that needs to be added
+
+		-- add the requested percentage of the initial power
+		self.power = self.power + (message.power_to_add / 100) * self.initial_power
+		self.power_percent = (self.power / self.initial_power) * 100
+
+		-- update the power sprite
+		update_power_sprite(self.power_percent)
 	end
 
 end
