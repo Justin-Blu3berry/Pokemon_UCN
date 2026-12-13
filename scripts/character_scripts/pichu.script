@@ -11,6 +11,9 @@ go.property("drain_amount", 1)  -- this is in % of total power, rather than raw 
 go.property("is_charging", false)
 go.property("is_hiding", false)
 
+-- forward-ddeclare the driver to allow for mutual recursion with begin_charging/drain_power
+local driver
+
 
 local function reset_values(self)
 	-- funciton to define/reset values in the self.<variable> namespace in init() and start_night()
@@ -23,11 +26,11 @@ local function reset_values(self)
 	self.is_touching_cursor = false
 
 	-- calc the interval
-	self.non_random = cu.calculate_nonrandom_interval(self.level, 15, 45)
+	self.non_random = cu.calculate_nonrandom_interval(self.level, 10, 45)
 	self.interval = cu.calculate_interval(self.non_random, math)
 
 	-- reset power drain values
-	self.drain_amount = 1
+	self.drain_amount = 10
 	self.charge_time = 0
 
 	-- reset booleans for tracking this character's state
@@ -62,9 +65,11 @@ local function cancel_all_timers(self)
 	-- @param self: grants access to self.<variable> namespace
 	-- @return: nothing, just cancels timers
 	timer.cancel(self.idle_timer)
+	msg.post(".", "update_displayed_time", {timer_name = "idle_time", time_remaining = self.interval, is_running = false})
 	timer.cancel(self.hide_timer)
+	msg.post(".", "update_displayed_time", {timer_name = "hide_time", time_remaining = self.hiding_time, is_running = false})
 	timer.cancel(self.discharge_timer)
-	-- TODO: post to update GUI timers
+	msg.post(".", "update_displayed_time", {timer_name = "discharge_time", time_remaining = self.charge_time, is_running = false})
 end
 
 
@@ -74,7 +79,7 @@ function final(self)
 end
 
 
-local function show_correct_sprite(name, is_charging, is_hiding)
+local function show_correct_sprite(self)
 	-- function to play the correct animation for this character's current state based on if
 	-- they are charging and/or hiding
 	-- @param name: str, used in string operations to construct the sprite/animation name to be used
@@ -84,23 +89,23 @@ local function show_correct_sprite(name, is_charging, is_hiding)
 	-- @return: none, just plays an animation
 
 	-- construct the URL for this character's sprite object
-	local url = "#" .. self.name
+	local url = "#" .. self.name .. "_sprite"
 
 	-- initialize the name of the animation to be played
 	local animation_to_use = self.name
 
 	-- check if a charging animation should be played, e.g. pichu_charging
-	if is_charging then
+	if self.is_charging then
 		animation_to_use = animation_to_use .. "_charging"
 	end
 
 	-- check if a hiding animation should be played, e.g. pichu_hiding or pichu_charging_hiding
-	if is_hiding then
+	if self.is_hiding then
 		animation_to_use = animation_to_use .. "_hiding"
 	end
 
 	-- now play the animation
-	print(name .. ": playing animation at sprite url " .. url .. ". animation to play is " .. animation_to_use)
+	print(self.name .. ": playing animation at sprite url " .. url .. ". animation to play is " .. animation_to_use)
 	sprite.play_flipbook(url, animation_to_use)
 end
 
@@ -108,18 +113,25 @@ end
 local function drain_power(self)
 	-- function to carry out everything this character does when their kill timer ends
 
+	print(self.name .. ": ran drain_power()")
 	-- message the office GUI to drain power
 	msg.post("/office_GUI", "add_power", { power_to_add = -1 * self.drain_amount } )
+	print(self.name .. ": draining " .. self.drain_amount .. "% power")
 
 	-- leave the charging state
 	self.is_charging = false
+
+	-- play sound effect for discharging
+	sound.play(self.name .. "#discharge", { speed = 2, gain = 0.5 })
 
 	-- play animation for discharging (changes which one plays if character is hiding vs not)
 	local animation_to_use = self.name .. "_discharging"
 	if self.is_hiding then
 		animation_to_use = animation_to_use .. "_hiding"
 	end
-	sprite.play_flipbook("#" .. self.name .. "_sprite", animation_to_use, show_correct_sprite)  -- return to appropriate idle sprite afterwards
+	print(self.name .. ": playing animation: " .. animation_to_use)
+	sprite.play_flipbook("#" .. self.name .. "_sprite", animation_to_use, driver)  -- return to appropriate idle sprite afterwards
+
 end
 
 
@@ -137,12 +149,12 @@ local function begin_charging(self)
 	sprite.play_flipbook("#" .. self.name .. "_sprite", animation_to_use, show_correct_sprite)
 
 	-- start the discharge timer
-	-- TODO: post message to start timer on GUI
+	msg.post(".", "update_displayed_time", {timer_name = "discharge_time", time_remaining = self.charge_time, is_running = true})
 	self.discharge_timer = cu.safe_start_timer(self.discharge_timer, self.charge_time, false, drain_power, timer)
 end
 
 
-local function driver(self)
+function driver(self)
 	-- business logic main
 
 	-- reset boolean tracking if this character is charging
@@ -150,18 +162,19 @@ local function driver(self)
 
 	-- cancel idle and discharge timers (we want the hide timer to work independently of charging)
 	timer.cancel(self.idle_timer)
+	msg.post(".", "update_displayed_time", {timer_name = "idle_time", time_remaining = self.interval, is_running = false})
 	timer.cancel(self.discharge_timer)
-	-- TODO: post message to update GUI
+	msg.post(".", "update_displayed_time", {timer_name = "discharge_time", time_remaining = self.interval, is_running = false})
 
 	-- reset to appropriate animation
-	show_correct_sprite(self.name, self.is_charging, self.is_hiding)
+	show_correct_sprite(self)
 
 	-- calculate new interval
 	self.interval = cu.calculate_interval(self.non_random, math)
 	self.charge_time = cu.calculate_interval(self.non_random * 0.5, math, 10)
 
 	-- start the idle timer
-	-- TODO: post message to update GUI
+	msg.post(".", "update_displayed_time", {timer_name = "idle_time", time_remaining = self.interval, is_running = true})
 	self.idle_timer = cu.safe_start_timer(self.idle_timer, self.interval, false, begin_charging, timer)
 end
 
@@ -190,12 +203,9 @@ local function start_night(self)
 	-- only do the following if this character is active in the night
 	if self.level ~= 0 then
 		
-		-- correct visibility in the office
-		msg.post(".", "update_visibility", {
-			is_in_camera = not self.player_in_office, 
-			camera_location = "Cam 01", 
-			location = self.location 
-		})
+		-- become visible in the office
+		cu.become_visible(go, vmath, 0.5)
+		print(self.name .. " now visible in office at coords " .. tostring(go.get_position()))
 
 		-- reset sprite
 		sprite.play_flipbook("#" .. self.name .. "_sprite", self.name)
@@ -205,16 +215,15 @@ local function start_night(self)
 
 		-- if tera mode is active, remove 40% power
 		if self.is_tera then
-			msg.post("/office_GUI", "add_power", { power_to_add = -40 } )
+			msg.post("/office_GUI", "add_power", { power_to_add = -2 * self.level } )
 		end
 	else
 		-- become invisible (telling the other script that the player is looking at cams while 
 		-- this character is in the office will always make the character invisible by going to z=100)
-		msg.post(".", "update_visibility", {
-			is_in_camera = true, 
-			camera_location = "Cam 01", 
-			location = self.location 
-		})
+		cu.become_invisible(go, vmath)
+		print(self.name .. " now invisible in office at coords " .. tostring(go.get_position()))
+
+		cancel_all_timers(self)
 	end
 end
 
@@ -245,13 +254,9 @@ function on_message(self, message_id, message, sender)
 
 		-- update this character's variable tracking if the cameras are visible
 		self.player_in_office = not message.is_in_camera
-
-		-- update whether this character is visible
-		msg.post(".", "update_visibility", {
-			is_in_camera = not self.player_in_office, 
-			camera_location = "Cam 01",  -- this character doesn't care about or track camera location, using placeholder
-			location = self.location 
-		})
+		-- No need to update visibility because pichu will just become visible with 
+		-- the office if active and stay invisible if not
+		
 	elseif message_id == hash("trigger_response") and message.enter then
 		-- this runs when the mouse cursor comes into contact with this character's hitbox
 		self.is_touching_cursor = true
@@ -267,11 +272,20 @@ function on_message(self, message_id, message, sender)
 		if self.is_charging then
 			-- cancel discharge timer
 			timer.cancel(self.discharge_timer)
+
+			-- if tera mode is active, add power back for the player
+			if self.is_tera then
+				msg.post("/office_GUI", "add_power", { power_to_add = 1 } )
+			end
+
+			-- play sound effects for pichu being hit by the player and for doing a little shock
+			sound.play(self.name .. "#boop", { gain = 0.5 })
+			sound.play(self.name .. "#shock", { gain = 0.5 })
 			
 			-- play animation for being dealt with, then return to normal idle sprite
 			sprite.play_flipbook("#" .. self.name .. "_sprite", self.name .. "_clicked", function()
 				-- on completion play normal idle sprite
-				show_correct_sprite(self.name, self.is_charging, self.is_hiding)
+				show_correct_sprite(self)
 
 				-- call driver to set is_charging to false and reset timers
 				driver(self)
@@ -282,24 +296,26 @@ function on_message(self, message_id, message, sender)
 			-- this runs when the player clicked pichu while he wasn't charging, so he goes into his hiding state
 			self.is_hiding = true
 
-			-- if tera mode is active, add power back for the player
-			if self.is_tera then
-				msg.post("/office_GUI", "add_power", { power_to_add = 1 } )
-			end
-
 			-- play animation for entering the hiding state
 			sprite.play_flipbook("#" .. self.name .. "_sprite", self.name .. "_start_hiding", function()
 				-- when the animation finishes, go to appropriate sprite
 				sprite.play_flipbook("#" .. self.name .. "_sprite", self.name .. "_hiding")
 			end)
 
+			-- play sound effect for pichu stepping back (gain goes from 0 to 1)
+			sound.play(self.name .. "#step", { gain = 0.5 })
+
 			-- TODO: may decide to pause the idle timer and restart it with half of its remaining time
 
 			-- start hide timer
-			-- TODO: post message to update GUI
+			msg.post(".", "update_displayed_time", {timer_name = "hide_time", time_remaining = self.hiding_time, is_running = true})
 			self.hide_timer = cu.safe_start_timer(self.hide_timer, self.hiding_time, false, function()
 				-- on completion, leave hiding state
 				self.is_hiding = false
+				msg.post(".", "update_displayed_time", {timer_name = "hide_time", time_remaining = self.hiding_time, is_running = false})
+
+				-- play sound effect for pichu stepping back (gain goes from 0 to 1)
+				sound.play(self.name .. "#step", { gain = 0.5 })
 				
 				-- initialize animation name to use
 				local animation_to_use = self.name
