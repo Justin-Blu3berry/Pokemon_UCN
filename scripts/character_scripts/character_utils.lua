@@ -30,7 +30,7 @@ function character_utils.safe_start_timer(timer_id, delay, is_looping, on_comple
 
 	-- attempt to stop the timer
 	local result = timer.cancel(timer_id)
-	print("Safe start: attempting to stop timer with ID" .. tostring(timer_id) .. " before starting it. Result of canceling: " .. tostring(result))
+	--print("Safe start: attempting to stop timer with ID" .. tostring(timer_id) .. " before starting it. Result of canceling: " .. tostring(result))
 
 	-- start the timer with the desired settings
 	local return_id = timer.delay(delay, is_looping, on_completion)
@@ -185,17 +185,23 @@ function character_utils.become_invisible(go, vm)
 end
 
 
-function character_utils.become_visible(go, vm)
+function character_utils.become_visible(go, vm, z)
 	-- function to make the character visible by moving it into the renderable
 	-- space.  Renderable space is between z = -1 and z = 1
-	-- @param self: this provides the context, including defold modules like go and vmath
+	-- @param go: the game object module
+	-- @param vm: the vmath module
+	-- @param z: optional float, overrides the z-coordinate that the object goes to
+	-- @return: nothing
+
+	-- handle default value for z coordinate
+	z = z or 0
 
 	-- get the current position of the character on screen
 	local curr_position = go.get_position()
 
 	-- calculate its new position (keeping x and y the same, but changing z
 	-- to 0)
-	local new_position = vm.vector3(curr_position.x, curr_position.y, 0)
+	local new_position = vm.vector3(curr_position.x, curr_position.y, z)
 
 	-- update the position
 	go.set_position(new_position)
