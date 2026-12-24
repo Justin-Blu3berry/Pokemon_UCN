@@ -150,6 +150,7 @@ local function begin_charging(self)
 
 	-- start the discharge timer
 	msg.post(".", "update_displayed_time", {timer_name = "discharge_time", time_remaining = self.charge_time, is_running = true})
+	print(self.name .. ": attempting to start discharge timer with ID " .. tostring(self.discharge_timer) .. ". Was already started: " .. tostring(timer.get_info(self.discharge_timer)["time_remaining"]))
 	self.discharge_timer = cu.safe_start_timer(self.discharge_timer, self.charge_time, false, drain_power, timer)
 end
 
