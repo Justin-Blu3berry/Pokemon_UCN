@@ -46,6 +46,9 @@ function init(self)
 	self.name = "pichu"
 	self.location = "office"
 
+	-- construct the URL for this character's sprite object
+	self.sprite_url = "#" .. self.name .. "_sprite"
+
 	-- initialize a list of the urls for this character's hitboxes
 	self.hitboxes = { self.name .. "_hitbox#sprite" }
 	self.hitbox_visible = false
@@ -76,20 +79,18 @@ end
 function final(self)
 	-- Add finalization code here
 	cancel_all_timers(self)
+	-- interrupt the current animation to prevent any end-animation callbacks from running
+	-- code AFTER cancelling all timers
+	sprite.play_flipbook(self.sprite_url, self.name)
+	
 end
 
 
 local function show_correct_sprite(self)
 	-- function to play the correct animation for this character's current state based on if
 	-- they are charging and/or hiding
-	-- @param name: str, used in string operations to construct the sprite/animation name to be used
-	-- 				and to construct the URL for the sprite object that needs to play the animation
-	-- @param is_charging: bool, indicates if this character should be playing one of its charging animations
-	-- @param is_hiding: bool, indicates if this character should be playing one of its hiding animations
+	-- @param self: grants access to self.<variable> namespace
 	-- @return: none, just plays an animation
-
-	-- construct the URL for this character's sprite object
-	local url = "#" .. self.name .. "_sprite"
 
 	-- initialize the name of the animation to be played
 	local animation_to_use = self.name
@@ -105,8 +106,8 @@ local function show_correct_sprite(self)
 	end
 
 	-- now play the animation
-	print(self.name .. ": playing animation at sprite url " .. url .. ". animation to play is " .. animation_to_use)
-	sprite.play_flipbook(url, animation_to_use)
+	print(self.name .. ": playing animation at sprite url " .. self.sprite_url .. ". animation to play is " .. animation_to_use)
+	sprite.play_flipbook(self.sprite_url, animation_to_use)
 end
 
 
@@ -130,7 +131,7 @@ local function drain_power(self)
 		animation_to_use = animation_to_use .. "_hiding"
 	end
 	print(self.name .. ": playing animation: " .. animation_to_use)
-	sprite.play_flipbook("#" .. self.name .. "_sprite", animation_to_use, driver)  -- return to appropriate idle sprite afterwards
+	sprite.play_flipbook(self.sprite_url, animation_to_use, driver)  -- return to appropriate idle sprite afterwards
 
 end
 
@@ -146,11 +147,11 @@ local function begin_charging(self)
 		animation_to_use = animation_to_use .. "_hiding"
 	end
 	-- play the appropriate charging animation
-	sprite.play_flipbook("#" .. self.name .. "_sprite", animation_to_use, show_correct_sprite)
+	sprite.play_flipbook(self.sprite_url, animation_to_use, show_correct_sprite)
 
 	-- start the discharge timer
 	msg.post(".", "update_displayed_time", {timer_name = "discharge_time", time_remaining = self.charge_time, is_running = true})
-	print(self.name .. ": attempting to start discharge timer with ID " .. tostring(self.discharge_timer) .. ". Was already started: " .. tostring(timer.get_info(self.discharge_timer)["time_remaining"]))
+	-- print(self.name .. ": attempting to start discharge timer with ID " .. tostring(self.discharge_timer) .. ". Was already started: " .. tostring(timer.get_info(self.discharge_timer)["time_remaining"]))
 	self.discharge_timer = cu.safe_start_timer(self.discharge_timer, self.charge_time, false, drain_power, timer)
 end
 
@@ -209,7 +210,7 @@ local function start_night(self)
 		print(self.name .. " now visible in office at coords " .. tostring(go.get_position()))
 
 		-- reset sprite
-		sprite.play_flipbook("#" .. self.name .. "_sprite", self.name)
+		sprite.play_flipbook(self.sprite_url, self.name)
 
 		-- start the idle timer to determine when to spawn for the first time in the night
 		driver(self)
@@ -251,6 +252,10 @@ function on_message(self, message_id, message, sender)
 		-- cancel all timers
 		cancel_all_timers(self)
 
+		-- interrupt any animations that might be playing currently so they don't trigger
+		-- their on-completion callbacks and run code after the night ends
+		sprite.play_flipbook(self.sprite_url, self.name)
+
 	elseif message_id == hash("update_camera_status") then
 
 		-- update this character's variable tracking if the cameras are visible
@@ -284,7 +289,7 @@ function on_message(self, message_id, message, sender)
 			sound.play(self.name .. "#shock", { gain = 0.5 })
 			
 			-- play animation for being dealt with, then return to normal idle sprite
-			sprite.play_flipbook("#" .. self.name .. "_sprite", self.name .. "_clicked", function()
+			sprite.play_flipbook(self.sprite_url, self.name .. "_clicked", function()
 				-- on completion play normal idle sprite
 				show_correct_sprite(self)
 
@@ -298,9 +303,9 @@ function on_message(self, message_id, message, sender)
 			self.is_hiding = true
 
 			-- play animation for entering the hiding state
-			sprite.play_flipbook("#" .. self.name .. "_sprite", self.name .. "_start_hiding", function()
+			sprite.play_flipbook(self.sprite_url, self.name .. "_start_hiding", function()
 				-- when the animation finishes, go to appropriate sprite
-				sprite.play_flipbook("#" .. self.name .. "_sprite", self.name .. "_hiding")
+				sprite.play_flipbook(self.sprite_url, self.name .. "_hiding")
 			end)
 
 			-- play sound effect for pichu stepping back (gain goes from 0 to 1)
@@ -326,7 +331,7 @@ function on_message(self, message_id, message, sender)
 				end
 
 				-- play appropriate animation for leaving the hiding state
-				sprite.play_flipbook("#" .. self.name .. "_sprite", animation_to_use .. "_leave_hiding", show_correct_sprite)
+				sprite.play_flipbook(self.sprite_url, animation_to_use .. "_leave_hiding", show_correct_sprite)
 			end, timer)
 		end
 	end
