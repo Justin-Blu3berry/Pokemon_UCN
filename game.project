@@ -1,7 +1,7 @@
 [project]
 title = Pokemon UCN
 developer = Justin Blu3berry
-version = 0.1
+version = 0.2
 
 [bootstrap]
 main_collection = /main/main.collectionc
