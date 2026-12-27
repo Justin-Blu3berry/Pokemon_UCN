@@ -147,7 +147,7 @@ local function kill_player(self)
 	-- function to disable the current camera (runs at the end of the kill timer)
 	print("kill player ran, " .. self.name)
 	-- start by playing the sound for the jumpscare
-	cu.play_directional_sound(sound, "#" .. self.name .. "_cry")
+	cu.play_directional_sound(msg, "#" .. self.name .. "_cry")
 
 	-- send a message to the office gui to disable the camera
 	msg.post("/camera_GUI", "disable_camera", { location = self.location })
@@ -196,7 +196,7 @@ local function leave_kill_state(self)
 
 	-- play the sound effect for this character leaving
 	local random_sound = select_random_sound(self)
-	cu.play_directional_sound(sound, random_sound, "center", 1.00, 0.3)
+	cu.play_directional_sound(msg, random_sound, "center", 1.00, 0.3)
 
 end
 

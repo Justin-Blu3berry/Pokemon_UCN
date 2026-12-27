@@ -100,7 +100,7 @@ local function progress_movement(self)
 	msg.post(self.prop_urls[self.curr_prop], "update_possession", { is_possessed = true })
 
 	-- play a sound indicating rotom moved
-	cu.play_directional_sound(sound, "#" .. self.name .. "_cry", "center", 1.00, 0.20)
+	cu.play_directional_sound(msg, "#" .. self.name .. "_cry", "center", 1.00, 0.10, 0.75)
 	
 end
 
@@ -123,7 +123,7 @@ local function kill_player(self)
 	-- function to kill the player (runs at the end of the kill timer)
 	print("kill player ran, " .. self.name)
 	-- start by playing the sound for the jumpscare
-	cu.play_directional_sound(sound, "#" .. self.name .. "_cry")
+	cu.play_directional_sound(msg, "#" .. self.name .. "_cry")
 
 	-- send a message to the office gui to kill the player
 	msg.post("/office_GUI", "kill_player", { character_name = self.name, form = self.name .. "_" .. self.curr_prop})
@@ -168,7 +168,7 @@ local function leave_kill_state(self)
 	msg.post(".", "update_displayed_time", {timer_name = "kill_time", time_remaining = self.remaining_kill_time, is_running = false})
 
 	-- play the sound effect for this character leaving
-	cu.play_directional_sound(sound, "#run_away", 1.00)
+	cu.play_directional_sound(msg, "#run_away", "center", 1.00, 0.3)
 
 end
 

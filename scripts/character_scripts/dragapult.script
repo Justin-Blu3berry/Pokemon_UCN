@@ -274,7 +274,7 @@ local function leave_kill_state(self)
 	msg.post("/office/" .. self.name .. "_dummy", "become_invisible")
 
 	-- play the sound effect for this character leaving the door
-	cu.play_directional_sound(sound, "#door_bonk", self.my_path, 1.00)
+	cu.play_directional_sound(msg, "#door_bonk", self.my_path, 1.00)
 
 	-- use message passing to call the driver function because it's not defined yet at the time
 	-- of this function getting compiled
@@ -291,7 +291,7 @@ local function attack_door(self)
 		leave_kill_state(self)
 	else
 		-- if the door isn't closed, start by playing the sound for the jumpscare
-		cu.play_directional_sound(sound, "#" .. self.evolution_dict[self.my_stage] .. "_cry")
+		cu.play_directional_sound(msg, "#" .. self.evolution_dict[self.my_stage] .. "_cry")
 
 		-- send a message to the office gui to kill the player
 		-- make the office GUI play the right evo stage's jumpscare animation and show the right tip after

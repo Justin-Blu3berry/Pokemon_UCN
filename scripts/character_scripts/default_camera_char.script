@@ -146,7 +146,7 @@ local function kill_player(self)
 	-- function to kill the player (runs at the end of the kill timer)
 	print("kill player ran, " .. self.name)
 	-- start by playing the sound for the jumpscare
-	cu.play_directional_sound(sound, "#" .. self.name .. "_cry")
+	cu.play_directional_sound(msg, "#" .. self.name .. "_cry")
 
 	-- send a message to the office gui to kill the player
 	msg.post("/office_GUI", "kill_player", { character_name = self.name })
@@ -190,7 +190,7 @@ local function leave_kill_state(self)
 
 	-- play the sound effect for this character leaving
 	local random_sound = select_random_sound(self)
-	cu.play_directional_sound(sound, random_sound, 1.00)
+	cu.play_directional_sound(msg, random_sound, 1.00)
 
 end
 
