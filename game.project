@@ -37,3 +37,6 @@ velocity_threshold = 100.0
 scale_mode = downscale_fit
 splash_image = /assets/Safari ball frames/Safari_Ball.png
 
+[sound]
+max_component_count = 64
+
