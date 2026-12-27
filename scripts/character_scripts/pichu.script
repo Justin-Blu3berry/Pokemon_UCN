@@ -123,7 +123,7 @@ local function drain_power(self)
 	self.is_charging = false
 
 	-- play sound effect for discharging
-	sound.play(self.name .. "#discharge", { speed = 2, gain = 0.5 })
+	cu.play_directional_sound(msg, "#discharge", "center", 2, 0.5)
 
 	-- play animation for discharging (changes which one plays if character is hiding vs not)
 	local animation_to_use = self.name .. "_discharging"
@@ -285,8 +285,8 @@ function on_message(self, message_id, message, sender)
 			end
 
 			-- play sound effects for pichu being hit by the player and for doing a little shock
-			sound.play(self.name .. "#boop", { gain = 0.5 })
-			sound.play(self.name .. "#shock", { gain = 0.5 })
+			cu.play_directional_sound(msg, "#boop", "center", 1, 0.5)
+			cu.play_directional_sound(msg, "#shock", "center", 1, 0.5)
 			
 			-- play animation for being dealt with, then return to normal idle sprite
 			sprite.play_flipbook(self.sprite_url, self.name .. "_clicked", function()
@@ -309,7 +309,7 @@ function on_message(self, message_id, message, sender)
 			end)
 
 			-- play sound effect for pichu stepping back (gain goes from 0 to 1)
-			sound.play(self.name .. "#step", { gain = 0.5 })
+			cu.play_directional_sound(msg, "#step", "center", 1, 0.5)
 
 			-- TODO: may decide to pause the idle timer and restart it with half of its remaining time
 
