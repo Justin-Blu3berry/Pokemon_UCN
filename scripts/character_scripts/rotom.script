@@ -100,7 +100,7 @@ local function progress_movement(self)
 	msg.post(self.prop_urls[self.curr_prop], "update_possession", { is_possessed = true })
 
 	-- play a sound indicating rotom moved
-	cu.play_directional_sound(sound, "#" .. self.name .. "_cry", 1.00)
+	cu.play_directional_sound(sound, "#" .. self.name .. "_cry", "center", 1.00, 0.20)
 	
 end
 

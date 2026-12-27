@@ -196,7 +196,7 @@ local function leave_kill_state(self)
 
 	-- play the sound effect for this character leaving
 	local random_sound = select_random_sound(self)
-	cu.play_directional_sound(sound, random_sound, 1.00)
+	cu.play_directional_sound(sound, random_sound, "center", 1.00, 0.3)
 
 end
 
