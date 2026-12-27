@@ -41,7 +41,7 @@ function init(self)
 		["Cam 04"] = vmath.vector3(-321.0, -213.0, 0.0),
 		["Cam 05"] = vmath.vector3(0, 0, 0.0),
 		["Cam 09"] = vmath.vector3(0, 0, 0.0),
-		["office"] = vmath.vector3(0, 0, 0.0)  -- note that this one doesn't matter this character won't be visible from the door
+		["office"] = vmath.vector3(321.0, -213.0, 0.0)  -- note that this one doesn't matter this character won't be visible from the door
 	}
 	
 	-- initialize the dictionary mapping camera locations to this character's sprite names
@@ -147,7 +147,7 @@ local function update_visibility(self)
 	-- have a check to allow Ursaluna to show up in the hallway camera to show that he's right at the door
 	local is_at_hall_door = (self.location == "office") and (player_location == "Cam 09")
 	
-	-- check if this character is in the location the player is i
+	-- check if this character is in the location the player is in
 	if self.location == player_location or is_at_hall_door then
 
 		-- make the character become visible
