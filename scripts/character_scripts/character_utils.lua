@@ -66,22 +66,24 @@ function character_utils.pause_timer(timer_alias, timer)
 end
 
 
-function character_utils.play_directional_sound(sound, url, direction, speed, volume)
+function character_utils.play_directional_sound(msg, url, direction, speed, volume, delay)
 	-- function to play the sound specified by the url parameter in a direction determined
 	-- by self.my_path
-	-- @param sound: the module
+	-- @param msg: the module
 	-- @param url: str, the url for the sound file to play
 	-- @param direction: str, the direction in which the sound should be panned
 	-- 					 expect "left", "right", or "center"
 	-- 					 default is "center"
 	-- @param speed: int or float, the speed with which the sound should be played
 	-- @param volume: float, the volume at which the sound should be played, ranges from 0 to 1
+	-- @param delay: float, the number of seconds to delay the sound
 	-- @return: nothing, just plays a sound
 
 	-- load the default value for the direction and speed
 	direction = direction or "center"
 	speed = speed or 1.00
 	volume = volume or 1.00
+	delay = delay or 0.00
 
 	-- make a lookup table mapping the direction to a pan value (-1 to 1)
 	-- pan=-1 means 45 degrees left, pan=1 means 45 degrees right
@@ -91,7 +93,9 @@ function character_utils.play_directional_sound(sound, url, direction, speed, vo
 	local pan = pan_dict[direction]
 
 	-- play the sound
-	sound.play(url, { pan = pan, speed = speed, gain = volume })
+	-- sound.play(url, { pan = pan, speed = speed, gain = volume })
+	-- use a different message ID because play_sound is a system-reserved message used in sound.play()
+	msg.post("/sound_manager", "play_audio", {url = url, pan = pan, speed = speed, gain = volume, delay = delay})
 	-- print("Played sound: " .. url .. " with direction: " .. direction .. " pan: " .. pan)
 
 end
